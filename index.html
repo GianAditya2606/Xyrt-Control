@@ -8,15 +8,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Creepster&display=swap" rel="stylesheet" />
   <style>
-    /* Sama seperti sebelumnya (tidak diubah) */
     * { box-sizing: border-box; margin:0; padding:0; }
     body { background: #0a0000; color: #e5e7eb; font-family: 'Orbitron', monospace; min-height: 100vh; padding: 16px; }
-    .glass { background: rgba(10,0,0,0.88); backdrop-filter: blur(16px); border: 1px solid rgba(255,0,0,0.15); border-radius: 24px; padding: 24px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.9); }
-    .btn-primary { background: linear-gradient(135deg, #cc0000, #660000); border: none; color: white; font-weight: 700; padding: 12px 24px; border-radius: 12px; cursor: pointer; transition: 0.3s; font-family: 'Orbitron', monospace; letter-spacing: 1px; }
+    .glass { background: rgba(10,0,0,0.88); backdrop-filter: blur(16px); border: 1px solid rgba(255,0,0,0.15); border-radius: 24px; padding: 24px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.9); max-width: 400px; margin: 0 auto; }
+    .btn-primary { background: linear-gradient(135deg, #cc0000, #660000); border: none; color: white; font-weight: 700; padding: 12px 24px; border-radius: 12px; cursor: pointer; transition: 0.3s; font-family: 'Orbitron', monospace; letter-spacing: 1px; width: 100%; }
     .btn-primary:hover { transform: scale(1.02); opacity: 0.9; }
     .btn-secondary { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,0,0,0.1); color: #d1d5db; padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: 0.2s; font-family: 'Orbitron', monospace; font-size: 12px; }
     .btn-secondary:hover { background: rgba(255,255,255,0.12); }
-    .input-dark { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,0,0,0.15); border-radius: 10px; padding: 12px 16px; color: #ff4444; width: 100%; outline: none; font-family: 'Orbitron', monospace; }
+    .input-dark { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,0,0,0.15); border-radius: 10px; padding: 12px 16px; color: #ff4444; width: 100%; outline: none; font-family: 'Orbitron', monospace; margin-bottom: 12px; }
     .input-dark:focus { border-color: #ff0000; box-shadow: 0 0 20px rgba(255,0,0,0.1); }
     .card-target { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,0,0,0.08); border-radius: 16px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; }
     .card-target:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,0,0,0.3); }
@@ -51,6 +50,7 @@
     .file-item { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255,0,0,0.05); }
     .toast-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1a0000; border: 1px solid rgba(255,0,0,0.2); color: #ff4444; padding: 12px 24px; border-radius: 12px; font-size: 12px; z-index: 9999; text-align: center; max-width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.8); animation: fadeInUp 0.3s ease; }
     @keyframes fadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    .login-error { color: #ff4444; text-align: center; margin-bottom: 12px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -72,23 +72,23 @@
   <div id="modalContent" style="flex:1; overflow-y:auto;"></div>
 </div>
 
-<!-- PAGE LOGIN -->
+<!-- ======== PAGE LOGIN ======== -->
 <div id="pageLogin" class="page active">
-  <div class="glass" style="max-width:400px; margin:0 auto;">
+  <div class="glass">
     <div style="text-align:center; margin-bottom:24px;">
       <span style="font-size:60px;">☠️</span>
       <h1 style="font-family:'Creepster',cursive; font-size:34px; color:#ff0000; text-shadow:0 0 20px rgba(255,0,0,0.3);">XYRT CONTROL</h1>
       <p style="color:#991b1b; font-size:14px;">Admin Panel</p>
     </div>
-    <div id="loginError" style="color:#ff4444; text-align:center; margin-bottom:12px;"></div>
-    <input type="email" id="loginEmail" class="input-dark" placeholder="📧 Email" style="margin-bottom:12px;" />
-    <input type="password" id="loginPassword" class="input-dark" placeholder="🔒 Password" style="margin-bottom:20px;" />
-    <button class="btn-primary" style="width:100%;" id="loginBtn">LOGIN</button>
-    <p style="color:#4a0000; text-align:center; margin-top:16px; font-size:11px;">Gunakan akun Supabase Auth</p>
+    <div id="loginError" class="login-error"></div>
+    <input type="text" id="loginUsername" class="input-dark" placeholder="👤 Username" value="admin" />
+    <input type="password" id="loginPassword" class="input-dark" placeholder="🔒 Password" value="admin123" />
+    <button class="btn-primary" id="loginBtn" style="margin-top:8px;">LOGIN</button>
+    <p style="color:#4a0000; text-align:center; margin-top:16px; font-size:11px;">Gunakan username & password dari Supabase</p>
   </div>
 </div>
 
-<!-- PAGE DASHBOARD -->
+<!-- ======== PAGE DASHBOARD ======== -->
 <div id="pageDashboard" class="page">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
     <h1 style="font-size:20px; color:#ff0000; text-shadow:0 0 10px rgba(255,0,0,0.2);">☠️ XYRT CONTROL</h1>
@@ -117,7 +117,7 @@
   <div id="targetList"></div>
 </div>
 
-<!-- PAGE CONTROL -->
+<!-- ======== PAGE CONTROL ======== -->
 <div id="pageControl" class="page">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
     <button class="btn-secondary" onclick="goToDashboard()">⬅ KEMBALI</button>
@@ -139,10 +139,10 @@
 
 <script>
   // ============================================================
-  // 1. KONFIGURASI SUPABASE (UPDATE DENGAN MILIKMU)
+  // 1. KONFIGURASI SUPABASE
   // ============================================================
   const SUPABASE_URL = 'https://nrqygycgjphjitubwyc.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_DI8CAMhKK_7EfZ5Ag3iPvA_5Cal3Olv'; // <--- KAMU PAKAI INI
+  const SUPABASE_ANON_KEY = 'sb_publishable_DI8CAMhKK_7EfZ5Ag3iPvA_5Cal3Olv';
 
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -152,7 +152,7 @@
   let currentTargetId = null;
   let targets = [];
   let execState = {};
-  let authUser = null;
+  let currentUser = null; // Simpan data user yang login
   let pairingCode = '';
   let targetSubscription = null;
   let commandSubscription = null;
@@ -166,7 +166,7 @@
   const pageControl = $('pageControl');
   const targetList = $('targetList');
   const targetCount = $('targetCount');
-  const loginEmail = $('loginEmail');
+  const loginUsername = $('loginUsername');
   const loginPassword = $('loginPassword');
   const loginBtn = $('loginBtn');
   const loginError = $('loginError');
@@ -201,28 +201,54 @@
   }
 
   // ============================================================
-  // 5. AUTH
+  // 5. LOGIN (Username + Password)
   // ============================================================
   async function handleLogin() {
-    const email = loginEmail.value.trim();
+    const username = loginUsername.value.trim();
     const password = loginPassword.value.trim();
-    if (!email || !password) {
-      loginError.textContent = 'Isi email dan password!';
+
+    if (!username || !password) {
+      loginError.textContent = 'Isi username dan password!';
       return;
     }
+
     loginBtn.disabled = true;
     loginBtn.textContent = 'LOADING...';
     loginError.textContent = '';
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      authUser = data.user;
-      await loadPairingId();
+      // Cari user di tabel admin_users berdasarkan username
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('*')
+        .eq('username', username)
+        .single();
+
+      if (error || !data) {
+        loginError.textContent = 'Username tidak ditemukan!';
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'LOGIN';
+        return;
+      }
+
+      // Cek password (plain text)
+      if (data.password !== password) {
+        loginError.textContent = 'Password salah!';
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'LOGIN';
+        return;
+      }
+
+      // Login berhasil
+      currentUser = data;
+      pairingCode = data.pairing_id || '';
+      pairingCodeEl.textContent = pairingCode || '------';
+
       showPage('pageDashboard');
       loadTargets();
+
     } catch (err) {
-      loginError.textContent = 'Login gagal: ' + err.message;
+      loginError.textContent = 'Error: ' + err.message;
     } finally {
       loginBtn.disabled = false;
       loginBtn.textContent = 'LOGIN';
@@ -230,56 +256,27 @@
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    authUser = null;
+    currentUser = null;
     showPage('pageLogin');
     if (targetSubscription) { supabase.removeChannel(targetSubscription); targetSubscription = null; }
     if (commandSubscription) { supabase.removeChannel(commandSubscription); commandSubscription = null; }
   }
 
-  // Cek session
-  (async function checkSession() {
-    const { data } = await supabase.auth.getSession();
-    if (data.session) {
-      authUser = data.session.user;
-      await loadPairingId();
-      showPage('pageDashboard');
-      loadTargets();
-    } else {
-      showPage('pageLogin');
-    }
-  })();
-
+  // Event listener login
   loginBtn.addEventListener('click', handleLogin);
   loginPassword.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
   logoutBtn.addEventListener('click', handleLogout);
 
   // ============================================================
-  // 6. PAIRING ID (per user)
+  // 6. PAIRING ID
   // ============================================================
-  async function loadPairingId() {
-    if (!authUser) return;
-    const { data, error } = await supabase
-      .from('admin_users')
-      .select('pairing_id')
-      .eq('id', authUser.id)
-      .single();
-
-    if (error || !data || !data.pairing_id) {
-      await generateNewPairingId();
-    } else {
-      pairingCode = data.pairing_id;
-      pairingCodeEl.textContent = pairingCode;
-    }
-  }
-
   async function generateNewPairingId() {
-    if (!authUser) return;
+    if (!currentUser) return;
     const newCode = generateRandomCode(6);
     const { error } = await supabase
       .from('admin_users')
-      .upsert({ id: authUser.id, pairing_id: newCode, email: authUser.email })
-      .eq('id', authUser.id);
+      .update({ pairing_id: newCode })
+      .eq('id', currentUser.id);
 
     if (error) {
       showToast('Gagal generate pairing ID: ' + error.message);
@@ -287,6 +284,7 @@
     }
     pairingCode = newCode;
     pairingCodeEl.textContent = pairingCode;
+    currentUser.pairing_id = newCode;
     showToast('✅ Pairing ID baru: ' + newCode);
   }
 
