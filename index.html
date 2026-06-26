@@ -139,7 +139,7 @@
 
 <script>
   // ============================================================
-  // 1. KONFIGURASI SUPABASE
+  // 1. KONFIGURASI SUPABASE (HANYA SATU DEKLARASI)
   // ============================================================
   const SUPABASE_URL = 'https://nrqygycgjphjitubwyc.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_DI8CAMhKK_7EfZ5Ag3iPvA_5Cal3Olv';
@@ -152,7 +152,7 @@
   let currentTargetId = null;
   let targets = [];
   let execState = {};
-  let currentUser = null; // Simpan data user yang login
+  let currentUser = null;
   let pairingCode = '';
   let targetSubscription = null;
   let commandSubscription = null;
@@ -201,7 +201,7 @@
   }
 
   // ============================================================
-  // 5. LOGIN (Username + Password)
+  // 5. LOGIN
   // ============================================================
   async function handleLogin() {
     const username = loginUsername.value.trim();
@@ -217,21 +217,31 @@
     loginError.textContent = '';
 
     try {
-      // Cari user di tabel admin_users berdasarkan username
+      console.log('🔍 Mencari user:', username);
+
       const { data, error } = await supabase
         .from('admin_users')
         .select('*')
         .eq('username', username)
         .single();
 
-      if (error || !data) {
+      console.log('📦 Data dari Supabase:', data);
+      console.log('⚠️ Error:', error);
+
+      if (error) {
+        loginError.textContent = 'Error: ' + error.message;
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'LOGIN';
+        return;
+      }
+
+      if (!data) {
         loginError.textContent = 'Username tidak ditemukan!';
         loginBtn.disabled = false;
         loginBtn.textContent = 'LOGIN';
         return;
       }
 
-      // Cek password (plain text)
       if (data.password !== password) {
         loginError.textContent = 'Password salah!';
         loginBtn.disabled = false;
@@ -239,7 +249,6 @@
         return;
       }
 
-      // Login berhasil
       currentUser = data;
       pairingCode = data.pairing_id || '';
       pairingCodeEl.textContent = pairingCode || '------';
@@ -248,6 +257,7 @@
       loadTargets();
 
     } catch (err) {
+      console.error('🔥 ERROR:', err);
       loginError.textContent = 'Error: ' + err.message;
     } finally {
       loginBtn.disabled = false;
@@ -262,7 +272,6 @@
     if (commandSubscription) { supabase.removeChannel(commandSubscription); commandSubscription = null; }
   }
 
-  // Event listener login
   loginBtn.addEventListener('click', handleLogin);
   loginPassword.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
   logoutBtn.addEventListener('click', handleLogout);
